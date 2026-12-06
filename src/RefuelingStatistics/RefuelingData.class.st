@@ -30,12 +30,17 @@ RefuelingData class >> fromCsvLine: lineCsv [
 	^ data
 ]
 
+{ #category : 'accessing' }
+RefuelingData >> date [
+	^ date
+]
+
 { #category : 'initialization' }
 RefuelingData >> date: dateString km: kmIn liters: litersIn euros: eurosIn [
 
 	| dateParts day month year|
 	dateParts := dateString findTokens: '.'.
-	day := (dateParts at: 1) asInteger.
+	day := dateParts first asInteger.
 	month := (dateParts at: 2) asInteger.
 	year := (dateParts at: 3) asInteger. 
 	date := Date newDay: day month: month year: year.
@@ -43,6 +48,11 @@ RefuelingData >> date: dateString km: kmIn liters: litersIn euros: eurosIn [
 	liters := (litersIn copyReplaceAll: ',' with: '.') asNumber.
 	euros := (eurosIn copyReplaceAll: ',' with: '.') asNumber
 
+]
+
+{ #category : 'accessing' }
+RefuelingData >> euros [
+	^ euros
 ]
 
 { #category : 'initialization' }
@@ -58,22 +68,12 @@ RefuelingData >> fromCsvLine: csvLine [
 ]
 
 { #category : 'accessing' }
-RefuelingData >> getDate [
-	^ date
-]
-
-{ #category : 'accessing' }
-RefuelingData >> getEuros [
-	^ euros
-]
-
-{ #category : 'accessing' }
-RefuelingData >> getKm [
+RefuelingData >> km [
 	^ km
 ]
 
 { #category : 'accessing' }
-RefuelingData >> getLiters [
+RefuelingData >> liters [
 	^ liters
 ]
 

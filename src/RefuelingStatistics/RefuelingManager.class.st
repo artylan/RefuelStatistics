@@ -22,19 +22,22 @@ RefuelingManager class >> readCsv [
 
 { #category : 'visualization' }
 RefuelingManager >> createYearsChart [
-    | c p x y size |
-    x := (self getYearsEurosSeries collect: [ :elem | elem first ]) reverse.
-    y := (self getYearsEurosSeries collect: [ :elem | elem at: 2 ]) reverse.
-    c := RSCompositeChart new.
-    p := RSHorizontalBarPlot new x: y y: x.
-    size := 15.
-    p barSize: size.
-    p barOffset: 0 - 1.
-    c add: p.
-    c build.
-    p bars @ RSPopup.
-    ^ c canvas
+	| series years euros chart plot |
+	series := self yearsEurosSeries reversed.
+	years := series collect: [ :each | each first ].
+	euros := series collect: [ :each | each second ].
 
+	plot := RSHorizontalBarPlot new x: euros y: years.
+	plot
+		barSize: 15;
+		barOffset: -1.
+
+	chart := RSCompositeChart new.
+	chart add: plot.
+	chart build.
+
+	plot bars @ RSPopup.
+	^ chart canvas
 ]
 
 { #category : 'initialization' }
@@ -51,33 +54,6 @@ RefuelingManager >> format: str fill: fill [
 	^ (fill copyFrom: 1 to: len) , str
 ]
 
-{ #category : 'accessing' }
-RefuelingManager >> getSumEurosPerYear: yearIn [
-
-	| sum |
-	sum := 0.
-	refuelings do: [:each |  (each getDate year) == yearIn  ifTrue: [ sum := sum + each getEuros ]].
-	^ sum
-]
-
-{ #category : 'accessing' }
-RefuelingManager >> getYears [
-
-	| years year_ |
-	years := OrderedCollection new.
-	refuelings do: [:each |
-		year_ := each getDate year. 
-		(years includes: year_) ifFalse: [ years add: year_ ]].
-	^ years
-]
-
-{ #category : 'accessing' }
-RefuelingManager >> getYearsEurosSeries [
-
-    ^ self getYears collect: [:year | Array with: year with: ((self getSumEurosPerYear: year) roundTo: 0.01)]
-
-]
-
 { #category : 'initialization' }
 RefuelingManager >> readCsv [
 
@@ -85,4 +61,31 @@ RefuelingManager >> readCsv [
 	lines := (FileSystem workingDirectory / 'Opel Adam - OF-AW 150.txt') readStream contents lines.
 	refuelings := lines collect: [ :line | RefuelingData fromCsvLine: line ]
 
+]
+
+{ #category : 'accessing' }
+RefuelingManager >> sumEurosPerYear: aYear [
+	^ (refuelings select: [ :each | each date year = aYear ])
+		sum: [ :each | each euros ]
+]
+
+{ #category : 'accessing' }
+RefuelingManager >> totalEuros [
+	^ refuelings sum: [ :each | each euros ]
+]
+
+{ #category : 'accessing' }
+RefuelingManager >> totalKms [
+	^ refuelings last km - refuelings first km
+]
+
+{ #category : 'accessing' }
+RefuelingManager >> years [
+	^ (refuelings collect: [ :each | each date year ]) asSet sorted
+]
+
+{ #category : 'accessing' }
+RefuelingManager >> yearsEurosSeries [
+	^ self years collect: [ :year |
+		{ year. ((self sumEurosPerYear: year) roundTo: 1/100) asFloat } ]
 ]
