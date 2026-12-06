@@ -46,12 +46,27 @@ RefuelingManager >> dump [
 	refuelings do: [:each | Transcript show: each printString; cr ]
 ]
 
+{ #category : 'accessing' }
+RefuelingManager >> eurosPer100Kms [
+	^ (self totalEuros - refuelings first euros) / self totalKms * 100
+]
+
+{ #category : 'accessing' }
+RefuelingManager >> eurosPerLiter [
+	^ self totalEuros / self totalLiters 
+]
+
 { #category : 'utils' }
 RefuelingManager >> format: str fill: fill [
 
 	| len |
 	len := fill size - str size.
 	^ (fill copyFrom: 1 to: len) , str
+]
+
+{ #category : 'accessing' }
+RefuelingManager >> literPer100Kms [
+	^ (self totalLiters - refuelings first liters) / self totalKms * 100
 ]
 
 { #category : 'initialization' }
@@ -77,6 +92,11 @@ RefuelingManager >> totalEuros [
 { #category : 'accessing' }
 RefuelingManager >> totalKms [
 	^ refuelings last km - refuelings first km
+]
+
+{ #category : 'accessing' }
+RefuelingManager >> totalLiters [
+	^ refuelings sum: [ :each | each liters ]
 ]
 
 { #category : 'accessing' }
